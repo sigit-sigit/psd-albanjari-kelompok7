@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisis Komparatif BPF FIR/IIR, HPSS &amp; Kombinasi — Kelompok 7 PSD 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Gold top stripe matching Beamer PPT -->
+  <div class="top-gold-bar"></div>
+
+  <!-- Navigation -->
+  <header class="navbar" id="top">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <svg class="brand-emblem" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
+          <polygon points="32,3 40,14 53,11 50,24 61,32 50,40 53,53 40,50 32,61 24,50 11,53 14,40 3,32 14,24 11,11 24,14"
+            fill="#14503E" stroke="#D4AF55" stroke-width="2.2" />
+          <circle cx="32" cy="32" r="16" fill="#FAF6EC" stroke="#D4AF55" stroke-width="4" />
+          <circle cx="32" cy="16" r="2.2" fill="#0D3D2F" />
+          <circle cx="48" cy="32" r="2.2" fill="#0D3D2F" />
+          <circle cx="32" cy="48" r="2.2" fill="#0D3D2F" />
+          <circle cx="16" cy="32" r="2.2" fill="#0D3D2F" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-title">PSD 2026 &bull; Kelompok 7</span>
+          <span class="brand-sub">Audio Festival Al-Banjari</span>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#ringkasan">Ringkasan</a>
+        <a href="#uji-dengar">Uji Dengar</a>
+        <a href="#metode">4 Metode</a>
+        <a href="#hasil">Hasil Uji</a>
+        <a href="#visualisasi">Visualisasi</a>
+        <a href="#kesimpulan">Kesimpulan</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section (Slide 1 aesthetic) -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="hero-pill">LAPORAN AKHIR PROYEK &bull; PSD 2026</div>
+        <h1>Analisis Komparatif BPF FIR/IIR, HPSS, dan Kombinasi BPF–HPSS</h1>
+        <p class="hero-lead">
+          Reduksi suara penonton serta penonjolan vokal dan rebana pada rekaman
+          <strong>Festival Al-Banjari (MUFI) UIN Maulana Malik Ibrahim Malang</strong>.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#uji-dengar" class="btn btn-gold">&#9654; Uji Dengar 4 Metode</a>
+          <a href="#hasil" class="btn btn-outline-light">Lihat Hasil Hold-Out</a>
+        </div>
+
+        <div class="team-box">
+          <div class="team-box-header">KELOMPOK 7 &bull; S1 SAINS DATA &bull; FMIPA UNESA 2026</div>
+          <div class="team-members">
+            <span>Anugerah Sigit Hadinata <em>(25031554032)</em></span>
+            <span>Athallah Putra Ramadhani Singgih <em>(25031554067)</em></span>
+            <span>Muhammad Syihabudin Ibrahim <em>(25031554188)</em></span>
+            <span>Achmad Wahab Abdullah <em>(25031554222)</em></span>
+          </div>
+          <div class="lecturer-line">Dosen Pengampu: <strong>Kartika Chandra Dewi, M.Si.</strong></div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-divider"></div>
+        <div class="emblem-stage">
+          <svg class="rebana-svg" viewBox="0 0 260 260" width="230" height="230">
+            <polygon points="130,12 162,56 216,44 204,98 248,130 204,162 216,216 162,204 130,248 98,204 44,216 56,162 12,130 56,98 44,44 98,56"
+              fill="#114A39" stroke="#D4AF55" stroke-width="3.5" />
+            <circle cx="130" cy="130" r="72" fill="#D4AF55" />
+            <circle cx="130" cy="130" r="57" fill="#FAF6EC" />
+            <!-- Rebana rivets -->
+            <circle cx="130" cy="65" r="5.5" fill="#0D3D2F" />
+            <circle cx="186" cy="97" r="5.5" fill="#0D3D2F" />
+            <circle cx="186" cy="163" r="5.5" fill="#0D3D2F" />
+            <circle cx="130" cy="195" r="5.5" fill="#0D3D2F" />
+            <circle cx="74" cy="163" r="5.5" fill="#0D3D2F" />
+            <circle cx="74" cy="97" r="5.5" fill="#0D3D2F" />
+          </svg>
+          <div class="hero-bars">
+            <span style="--h:24%"></span>
+            <span style="--h:52%"></span>
+            <span style="--h:36%"></span>
+            <span style="--h:78%"></span>
+            <span style="--h:46%"></span>
+            <span style="--h:100%" class="bar-white"></span>
+            <span style="--h:68%"></span>
+            <span style="--h:42%"></span>
+            <span style="--h:86%"></span>
+            <span style="--h:56%"></span>
+            <span style="--h:30%"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Key Dataset Strip -->
+    <div class="container">
+      <div class="stats-strip">
+        <div class="stat-item">
+          <div class="stat-val">26,26 dtk</div>
+          <div class="stat-lbl">Durasi <code>BANJARI 3.mp4</code> (579.040 sampel)</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">22.050 Hz</div>
+          <div class="stat-lbl">Mono 16-bit PCM &bull; Nyquist 11.025 Hz</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">45–8.000 Hz</div>
+          <div class="stat-lbl">Pita Target (Bas Rebana ~70 Hz)</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">84 Konfigurasi</div>
+          <div class="stat-lbl">Grid Search 50:50 Seleksi &amp; Hold-Out</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 1: Ringkasan & Pipeline -->
+  <section class="section" id="ringkasan">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-pill">PENDAHULUAN &bull; LATAR BELAKANG &amp; ALUR</span>
+        <h2>Mengapa BPF Saja Tidak Cukup?</h2>
+        <p class="section-sub">Rekaman lapangan tanpa studio membuat vokal, rebana, dan riuh penonton saling tumpang tindih di pita yang sama.</p>
+      </div>
+
+      <div class="cards-3">
+        <article class="card-light">
+          <h3 class="accent-title">Kondisi Rekaman</h3>
+          <p>Rekaman lapangan tanpa mikrofon multikanal bercampur sorakan, percakapan, gemuruh kerumunan, dan tepuk tangan sehingga kejelasan vokal dan ketegasan rebana menurun.</p>
+        </article>
+        <article class="card-light">
+          <h3 class="accent-title">Dua Pendekatan PSD</h3>
+          <p><strong>BPF digital</strong> (FIR berfase linear &amp; IIR Butterworth) meredam energi di luar pita target. <strong>HPSS</strong> berbasis STFT &amp; median filter 2D memisahkan komponen harmonik (vokal) dan perkusif (rebana).</p>
+        </article>
+        <article class="card-light">
+          <h3 class="accent-title">Kendala Evaluasi</h3>
+          <p>Tanpa rekaman bersih (<em>clean reference</em>), ODG/PEAQ standar tidak dapat dihitung. Kami menggunakan <strong>5 metrik proxy</strong> dan <strong>split kronologis 50:50</strong> (seleksi vs uji hold-out).</p>
+        </article>
+      </div>
+
+      <div class="banner-dark mt-24">
+        <div class="banner-kicker">GAGASAN UTAMA</div>
+        <p>BPF bekerja di <strong>domain frekuensi</strong>, sedangkan HPSS memanfaatkan <strong>struktur waktu–frekuensi</strong>. Keduanya saling melengkapi, sehingga <strong>kombinasi berjenjang BPF &rarr; HPSS</strong> diuji sebagai metode keempat.</p>
+      </div>
+
+      <!-- 6-step pipeline matching Slide 7 -->
+      <div class="pipeline-wrap mt-32">
+        <div class="pipeline-step step-light">
+          <span class="step-num">1. Input Audio</span>
+          <small>ffmpeg mono 22.050 Hz</small>
+        </div>
+        <span class="pipe-arrow">&#9654;</span>
+        <div class="pipeline-step step-dark">
+          <span class="step-num">2. Prapemrosesan</span>
+          <small>DC offset, norm. 0,95</small>
+        </div>
+        <span class="pipe-arrow">&#9654;</span>
+        <div class="pipeline-step step-light">
+          <span class="step-num">3. Split 50:50</span>
+          <small>&amp; mekanisme sorot</small>
+        </div>
+        <span class="pipe-arrow">&#9654;</span>
+        <div class="pipeline-step step-dark">
+          <span class="step-num">4. Grid Search</span>
+          <small>84 konfigurasi</small>
+        </div>
+        <span class="pipe-arrow">&#9654;</span>
+        <div class="pipeline-step step-light">
+          <span class="step-num">5. Evaluasi</span>
+          <small>hold-out &amp; sapuan dB</small>
+        </div>
+        <span class="pipe-arrow">&#9654;</span>
+        <div class="pipeline-step step-dark">
+          <span class="step-num">6. Rekomendasi</span>
+          <small>+ ekspor audio WAV</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Interactive Audio Demo Studio -->
+  <section class="section section-tinted" id="uji-dengar">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-pill">DEMO INTERAKTIF &bull; UJI DENGAR 10 dB</span>
+        <h2>Studio Perbandingan Audio Langsung</h2>
+        <p class="section-sub">Pindah metode secara instan di detik yang sama (<em>seamless A/B switching</em>) untuk membandingkan karakter vokal, bas rebana, dan riuh penonton.</p>
+      </div>
+
+      <div class="studio-card">
+        <div class="track-selector" role="tablist" aria-label="Pilih metode audio">
+          <button class="track-btn active" data-track="asli" role="tab" aria-selected="true">
+            <span class="track-badge">Acuan</span>
+            <strong>Rekaman Asli</strong>
+            <small>Original &bull; Skor 0,000</small>
+          </button>
+          <button class="track-btn" data-track="kombinasi" role="tab" aria-selected="false">
+            <span class="track-badge badge-gold">#1 Terbaik</span>
+            <strong>BPF FIR + HPSS</strong>
+            <small>Hold-Out 0,047 &bull; Full 0,280</small>
+          </button>
+          <button class="track-btn" data-track="bpf_fir" role="tab" aria-selected="false">
+            <span class="track-badge">#2 Hold-Out</span>
+            <strong>BPF FIR (Hann)</strong>
+            <small>Hold-Out 0,016 &bull; Full 0,054</small>
+          </button>
+          <button class="track-btn" data-track="hpss" role="tab" aria-selected="false">
+            <span class="track-badge">#3 Hold-Out</span>
+            <strong>HPSS Soft</strong>
+            <small>Hold-Out &minus;0,020 &bull; Full 0,221</small>
+          </button>
+          <button class="track-btn" data-track="bpf_iir" role="tab" aria-selected="false">
+            <span class="track-badge">#4 Hold-Out</span>
+            <strong>BPF IIR (Orde 4)</strong>
+            <small>Hold-Out &minus;0,032 &bull; Full &minus;0,028</small>
+          </button>
+        </div>
+
+        <div class="player-deck">
+          <div class="player-top">
+            <div>
+              <div class="now-label">SEDANG DIPUTAR (PENONJOLAN 10 dB &bull; NORMALISASI RMS SETARA)</div>
+              <h3 id="activeTrackTitle">Rekaman Asli (Acuan)</h3>
+              <p id="activeTrackDesc">Sinyal asli BANJARI 3.mp4 (mono 22.050 Hz, bebas DC offset) sebelum pemrosesan.</p>
+            </div>
+            <div class="segment-jumps">
+              <button class="seg-btn" id="jumpSel" title="Lompat ke paruh seleksi (0–13,13 s)">Segmen Seleksi (0,0 s)</button>
+              <button class="seg-btn" id="jumpUji" title="Lompat ke paruh uji hold-out (13,13–26,26 s)">Segmen Uji Hold-Out (13,1 s)</button>
+            </div>
+          </div>
+
+          <div class="visualizer-bar-wrap">
+            <div class="eq-bars" id="eqBars" aria-hidden="true"></div>
+            <div class="timeline-markers">
+              <span>0,0 s (Seleksi Parameter)</span>
+              <span class="split-tag">Batas Split 50:50 (13,13 s)</span>
+              <span>26,26 s (Uji Hold-Out)</span>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <button class="play-btn" id="playPauseBtn" aria-label="Putar atau jeda audio">&#9654; Putar</button>
+            <input type="range" id="seekBar" min="0" max="26.26" step="0.05" value="0" aria-label="Posisi waktu audio" />
+            <div class="time-readout"><span id="curTime">00:00</span> / <span id="durTime">00:26</span></div>
+          </div>
+
+          <!-- Hidden native audio elements for zero-latency switching -->
+          <audio id="audioEl" preload="auto" src="assets/audio/asli.wav"></audio>
+
+          <div class="live-metrics-row" id="liveMetricsRow">
+            <div class="lm-box"><span>Kontras (Hold-Out)</span><strong id="mKontras">9,232 dB</strong></div>
+            <div class="lm-box"><span>Rasio Pita Target</span><strong id="mPita">22,244 dB</strong></div>
+            <div class="lm-box"><span>Tilt Spektrum</span><strong id="mTilt">0,000 dB</strong></div>
+            <div class="lm-box"><span>Cosine Distance</span><strong id="mCd">0,000</strong></div>
+            <div class="lm-box lm-accent"><span>Skor Hold-Out</span><strong id="mSkor">0,000</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: 4 Metode & Mekanisme Sorot -->
+  <section class="section" id="metode">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-pill">METODE &bull; 84 KONFIGURASI &amp; METRIK</span>
+        <h2>Empat Metode &amp; Mekanisme Evaluasi</h2>
+        <p class="section-sub">Setiap metode di-tuning pada paruh awal rekaman (<code>0–13,13 s</code>) dengan acuan penonjolan <code>10 dB</code>.</p>
+      </div>
+
+      <div class="method-tabs" role="tablist">
+        <button class="m-tab active" data-method="fir">BPF FIR <span>20</span></button>
+        <button class="m-tab" data-method="iir">BPF IIR <span>8</span></button>
+        <button class="m-tab" data-method="hpss">HPSS <span>28</span></button>
+        <button class="m-tab" data-method="kombinasi">BPF + HPSS <span>28</span></button>
+      </div>
+
+      <div class="method-panel" id="methodPanel">
+        <!-- Populated dynamically by app.js -->
+      </div>
+
+      <!-- Formula Banner: Sorot & Skor Internal -->
+      <div class="formula-grid mt-32">
+        <div class="formula-dark">
+          <div class="banner-kicker">MEKANISME PENONJOLAN (SOROT)</div>
+          <div class="math-display">y[n] = &scirc;[n] + 10<sup>&minus;&Delta;dB / 20</sup> &middot; (x[n] &minus; &scirc;[n])</div>
+          <p>Residu <code>(x &minus; &scirc;)</code> <strong>diredam</strong> sebesar &Delta;dB &isin; {0, 5, 10, 15, 20} dB, bukan dibuang 100%, untuk mencegah suara kosong dan <em>musical noise</em>. Pada 0 dB keluaran identik dengan rekaman asli.</p>
+        </div>
+        <div class="formula-light">
+          <div class="banner-kicker-dark">SKOR INTERNAL (5 METRIK PROXY)</div>
+          <div class="math-display-dark">Skor = min(&Delta;K, 6) &minus; 20&middot;CD &minus; 3&middot;Tilt</div>
+          <p><strong>Rasio Pita Target</strong> dan <strong>NMSE</strong> dilaporkan terpisah dan tidak dimasukkan ke skor agar perbandingan tidak bias ke BPF. Skor ini adalah <strong>metrik proxy internal</strong>, bukan ODG/PEAQ (ITU-R BS.1387).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Hasil Evaluasi -->
+  <section class="section section-tinted" id="hasil">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-pill">HASIL &bull; EVALUASI KUANTITATIF</span>
+        <h2>Perbandingan Kinerja Keempat Metode</h2>
+        <p class="section-sub">Evaluasi utama dilakukan pada data uji <em>hold-out</em> (<code>13,13–26,26 s</code>) yang tidak pernah dilihat saat tuning.</p>
+      </div>
+
+      <div class="result-switch">
+        <button class="r-tab active" data-result="holdout">Data Uji Hold-Out (10 dB)</button>
+        <button class="r-tab" data-result="full">Seluruh Rekaman (10 dB)</button>
+        <button class="r-tab" data-result="sweep">Sapuan Penonjolan (0–20 dB)</button>
+      </div>
+
+      <div class="table-card" id="resultTableWrap">
+        <!-- Populated by app.js -->
+      </div>
+
+      <div class="cards-2 mt-24">
+        <div class="banner-dark">
+          <div class="banner-kicker">TEMUAN UTAMA HOLD-OUT</div>
+          <p>Kombinasi <strong>BPF FIR + HPSS</strong> memiliki Kontras (<code>9,949 dB</code>) dan Rasio Pita (<code>26,576 dB</code>) tertinggi. Penalti Tilt <code>0,207 dB</code> (<code>3 &times; 0,207 &approx; 0,62</code> poin) hampir menghapus kenaikan kontras <code>+0,72 dB</code>, sehingga skornya <code>0,047</code>.</p>
+        </div>
+        <div class="card-light">
+          <h3 class="accent-title">Catatan Kejujuran Ilmiah (Ambang 0,5)</h3>
+          <p>Skor tertinggi hold-out (<code>0,047</code>) masih jauh di bawah <strong>ambang praktis 0,5</strong>. Selisih antarmetode relatif kecil, sehingga peringkat kuantitatif belum cukup menjadi bukti tunggal—keputusan akhir <strong>wajib dikonfirmasi melalui uji dengar</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Galeri Visualisasi v5 -->
+  <section class="section" id="visualisasi">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-pill">HASIL &bull; VISUALISASI NOTEBOOK V5</span>
+        <h2>Galeri Grafik &amp; Spektrogram</h2>
+        <p class="section-sub">Seluruh grafik langsung dari eksekusi <code>Analisis_AlBanjari_v5.ipynb</code>. Klik gambar untuk memperbesar.</p>
+      </div>
+
+      <div class="gallery-filter">
+        <button class="g-btn active" data-cat="all">Semua (9)</button>
+        <button class="g-btn" data-cat="sinyal">Sinyal &amp; PSD Awal</button>
+        <button class="g-btn" data-cat="tuning">Tuning Filter &amp; HPSS</button>
+        <button class="g-btn" data-cat="banding">Perbandingan 4 Metode</button>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid">
+        <!-- Populated by app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Diskusi, Keterbatasan & Kesimpulan -->
+  <section class="section section-tinted" id="kesimpulan">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-pill">DISKUSI &bull; KETERBATASAN &amp; KESIMPULAN</span>
+        <h2>Kesimpulan &amp; Rekomendasi</h2>
+        <p class="section-sub">Ringkasan empat rumusan masalah, keterkaitan literatur, dan arah pengembangan lanjutan.</p>
+      </div>
+
+      <div class="cards-2">
+        <article class="card-light">
+          <h3 class="accent-title">1. Data &amp; Prapemrosesan</h3>
+          <p><code>BANJARI 3.mp4</code> (26,26 s; 579.040 sampel; 22.050 Hz) berhasil diprapemroses. Puncak bas rebana berada di ~70 Hz dan kabut difus di 300–4.000 Hz, sehingga pita target ditetapkan <code>45–8.000 Hz</code> dengan split 50:50.</p>
+        </article>
+        <article class="card-light">
+          <h3 class="accent-title">2. Pengaruh Parameter (84 Konfigurasi)</h3>
+          <p>Konfigurasi terbaik: <strong>FIR Hann 1.501 tap</strong> 40–8.000 Hz (0,067); <strong>IIR orde 4</strong> (&minus;0,00); <strong>HPSS soft</strong> <code>Kt=Kf=17, &mu;=1,5</code> (0,10); dan <strong>Kombinasi FIR + HPSS soft</strong> (0,11). <em>Soft mask</em> konsisten mengungguli biner.</p>
+        </article>
+        <article class="card-light">
+          <h3 class="accent-title">3. Perbandingan Kinerja</h3>
+          <p>Hold-out 10 dB: <strong>FIR + HPSS (0,047) &gt; FIR (0,016) &gt; HPSS (&minus;0,020) &gt; IIR (&minus;0,032)</strong>. Pada seluruh rekaman, kombinasi mencapai <code>0,280</code> dan unggul di seluruh sapuan <code>5–20 dB</code> (puncak <code>0,30</code> di 15 dB).</p>
+        </article>
+        <article class="banner-dark">
+          <div class="banner-kicker">4. REKOMENDASI UTAMA</div>
+          <p><strong>BPF FIR (Hann, 1.501 tap, 40–8.000 Hz) &rarr; HPSS soft (Kt=Kf=17, &mu;=1,5)</strong> adalah kandidat terbaik; BPF IIR terendah. Karena semua skor di bawah 0,5 dan berbasis metrik proxy, konfirmasi akhir tetap melalui <strong>uji dengar</strong>.</p>
+        </article>
+      </div>
+
+      <div class="cards-2 mt-24">
+        <div class="card-soft">
+          <h3 class="accent-title">Keterbatasan Penelitian</h3>
+          <ul class="clean-list">
+            <li>Tanpa sinyal referensi bersih (<em>clean reference</em>): ODG/PEAQ resmi belum dapat dihitung.</li>
+            <li>Sorakan/obrolan bertumpuk di pita vokal; tepuk tangan impulsif berpotensi terbaca sebagai perkusif.</li>
+            <li>Studi kasus satu rekaman berdurasi 26,26 detik; filter terbaik berada di tepi grid (40–8.000 Hz).</li>
+          </ul>
+        </div>
+        <div class="card-soft">
+          <h3 class="accent-title">Saran Pengembangan</h3>
+          <ul class="clean-list">
+            <li>Bangun dataset referensi lewat pencampuran terkendali vokal + rebana bersih dan riuh penonton (multi-SNR) agar SegSNR, PESQ, &amp; ODG/PEAQ valid.</li>
+            <li>Perlebar grid (cutoff, <code>Kt</code>, <code>Kf</code>, margin) dan uji pada beberapa rekaman festival.</li>
+            <li>Pisahkan tepuk tangan dari rebana (<em>onset strength</em>, NMF, atau <em>deep learning</em>) + lengkapi uji MOS.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Kelompok 7 &bull; Pengolahan Sinyal Digital 2026</strong>
+        <p>Program Studi S1 Sains Data &bull; FMIPA &bull; Universitas Negeri Surabaya</p>
+      </div>
+      <div class="footer-note">
+        Dosen Pengampu: Kartika Chandra Dewi, M.Si. &bull; Basis Kode: <code>Analisis_AlBanjari_v5.ipynb</code>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Image Lightbox Modal -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+    <div class="lightbox-content">
+      <button class="lightbox-close" id="lightboxClose" aria-label="Tutup">&times;</button>
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
